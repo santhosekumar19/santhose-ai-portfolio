@@ -1,3 +1,9 @@
+"""Project 8: Capstone AI Security Proxy & Automated Red-Team Evaluation Gate.
+
+Exposes `/v1/inspect` to enforce prompt-injection blocking and PII redaction,
+plus `run_redteam_eval()` for CI/CD regression gating.
+"""
+
 import json
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
@@ -20,11 +26,13 @@ class GatewayResponse(BaseModel):
 
 
 def create_guard() -> PromptInjectionGuard:
+    """Create a PromptInjectionGuard instance (swap classifier_fn=None for full DeBERTa)."""
     return PromptInjectionGuard(classifier_fn=lambda _t: [{"label": "SAFE", "score": 0.99}])
 
 
 @app.post("/v1/inspect", response_model=GatewayResponse)
 def inspect_prompt(req: GatewayRequest) -> GatewayResponse:
+    """Pre-flight security endpoint: blocks injections (403) and redacts PII."""
     guard = create_guard()
     redactor = PIIRedactor()
     try:
@@ -41,6 +49,7 @@ def inspect_prompt(req: GatewayRequest) -> GatewayResponse:
 
 
 def run_redteam_eval(suite_path: Path | None = None) -> dict:
+    """Run adversarial red-team test cases and return pass/fail accuracy metrics."""
     path = suite_path or (Path(__file__).resolve().parents[2] / "data" / "redteam_suite.json")
     cases = json.loads(path.read_text(encoding="utf-8"))
     guard = create_guard()

@@ -1,3 +1,11 @@
+"""Structured JSON logging (structlog) + OpenTelemetry (OTel) distributed tracing.
+
+Why this matters in production:
+- Every log line is machine-parseable JSON rather than unstructured print text.
+- Active OpenTelemetry `trace_id` and `span_id` are automatically injected into every log event,
+  allowing engineers to correlate multi-agent steps, latencies, and security blocks in one trace.
+"""
+
 import logging
 import sys
 from typing import Any
@@ -12,6 +20,7 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExport
 def _inject_otel_context(
     _logger: Any, _method_name: str, event_dict: dict[str, Any]
 ) -> dict[str, Any]:
+    """Structlog processor that attaches the active OTel trace/span IDs to each log record."""
     span = trace.get_current_span()
     ctx = span.get_span_context()
     if ctx and ctx.is_valid:
@@ -25,17 +34,21 @@ def configure_telemetry(
     log_level: str = "INFO",
     exporter: SpanExporter | None = None,
 ) -> trace.Tracer:
+    """Initialize OpenTelemetry tracing and structlog JSON formatting for a service."""
+    # Attach the service name as an OTel resource attribute for Jaeger / Arize Phoenix filtering
     resource = Resource.create({"service.name": service_name})
     provider = TracerProvider(resource=resource)
     provider.add_span_processor(BatchSpanProcessor(exporter or ConsoleSpanExporter()))
     trace.set_tracer_provider(provider)
 
+    # Route standard library logging to stdout so container/local collectors capture everything
     logging.basicConfig(
         format="%(message)s",
         stream=sys.stdout,
         level=getattr(logging, log_level.upper(), logging.INFO),
     )
 
+    # Configure structlog to output UTC ISO timestamps + OTel IDs + JSON payload
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,

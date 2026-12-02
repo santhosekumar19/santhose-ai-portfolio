@@ -1,3 +1,11 @@
+"""Project 4: CrewAI-Style Role-Based Vendor Security & SOC2 Gap-Analysis Crew.
+
+Demonstrates:
+- Role-based security auditing against mandatory enterprise controls.
+- Pre-inference and post-inference PII scrubbing so vendor contact details never leak.
+- Strict Pydantic output contract (`ControlAssessment`).
+"""
+
 from typing import Literal
 import structlog
 from pydantic import BaseModel, Field
@@ -8,6 +16,8 @@ logger = structlog.get_logger(__name__)
 
 
 class ControlAssessment(BaseModel):
+    """Validated SOC2 risk verdict returned by the auditing crew."""
+
     vendor_name: str
     missing_controls: list[str] = Field(default_factory=list)
     risk_rating: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
@@ -15,7 +25,7 @@ class ControlAssessment(BaseModel):
 
 
 class VendorSOC2Crew:
-    """3-stage role-based crew with guardrail validation and PII scrubbing."""
+    """Evaluates vendor security questionnaires with input/output PII guardrails."""
 
     def __init__(self, client: SecureOllamaClient | None = None) -> None:
         configure_telemetry("vendor-soc2-crew")
@@ -23,6 +33,7 @@ class VendorSOC2Crew:
         self.redactor = PIIRedactor()
 
     def evaluate(self, vendor_name: str, questionnaire: str, required_controls: list[str]) -> ControlAssessment:
+        """Scrub PII, evaluate missing controls via Ollama, and sanitize the final CISO memo."""
         clean_q = self.redactor.redact(questionnaire).sanitized_text
         prompt = (
             f"Vendor: {vendor_name}\n"
@@ -37,7 +48,7 @@ class VendorSOC2Crew:
             model="llama3.2:latest",
             temperature=0.0,
         )
-        # Guardrail: scrub any accidental PII in generated memo
+        # Defense-in-depth: scrub any PII the LLM might have echoed into the memo
         assessment.ciso_memo = self.redactor.redact(assessment.ciso_memo).sanitized_text
         logger.info("soc2_crew_completed", vendor=vendor_name, risk=assessment.risk_rating)
         return assessment
