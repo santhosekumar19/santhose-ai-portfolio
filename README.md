@@ -89,13 +89,3 @@ uv run pytest packages/core-ai-platform/tests
 
 # 3. Launch any interactive Streamlit simulator
 uv run streamlit run apps/01-invoice-reconciliation/app.py
-
-# 4. Push to GitHub
-git init
-git add .
-git commit -m "feat: 8-project Principal AI Engineer portfolio (Ollama, MCP, LangGraph, GraphRAG, Security)"
-git branch -M main
-git remote add origin https://github.com/<YOUR_USERNAME>/ai-principal-portfolio.git
-git push -u origin main
-
-```
