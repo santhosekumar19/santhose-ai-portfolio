@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "runbook-rag-mcp-copilot"
+version = "0.1.0"
+description = "Project 6: LangGraph + RBAC RAG + MCP Engineering Runbook Copilot."
+requires-python = ">=3.11"
+dependencies = ["core-ai-platform", "langgraph>=0.2.0", "pydantic>=2.9.0", "streamlit>=1.39.0", "structlog>=24.4.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/runbook_copilot"]

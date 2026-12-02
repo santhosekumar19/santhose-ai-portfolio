@@ -1,0 +1,16 @@
+[
+  {
+    "alert_id": "ALT-401",
+    "namespace": "payments-prod",
+    "pod": "checkout-api-7f9b8c-x92kl",
+    "reason": "OOMKilled",
+    "logs": "2026-12-02T10:01:02Z ERROR OutOfMemoryError: Java heap space\nDB_PASSWORD=supersecret_prod_pw\nLast deploy: v2.14.0 (memory limit 512Mi)"
+  },
+  {
+    "alert_id": "ALT-402",
+    "namespace": "auth-prod",
+    "pod": "token-issuer-6d4c-m11pq",
+    "reason": "ImagePullBackOff",
+    "logs": "2026-12-02T10:05:11Z Back-off pulling image registry.internal/auth:v9.9.9-typo\nAWS_SECRET_ACCESS_KEY=sk-1234567890abcdef123456"
+  }
+]

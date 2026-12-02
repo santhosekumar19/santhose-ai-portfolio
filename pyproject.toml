@@ -1,0 +1,5 @@
+[project]
+name = "ai-principal-portfolio"
+version = "0.1.0"
+description = "8-project Principal AI Engineer portfolio running on local Ollama with shared security, validation, and logging."
+requires-python = ">=3.11"

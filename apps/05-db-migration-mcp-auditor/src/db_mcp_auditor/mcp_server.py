@@ -1,0 +1,19 @@
+from pathlib import Path
+from mcp.server.fastmcp import FastMCP
+
+ALLOWED_ROOT = (Path(__file__).resolve().parents[2] / "data" / "migrations").resolve()
+mcp = FastMCP("db-migration-auditor")
+
+
+def safe_read_migration(filename: str) -> str:
+    """Least-privilege file reader blocking path traversal outside migrations/."""
+    candidate = (ALLOWED_ROOT / filename).resolve()
+    if ALLOWED_ROOT not in candidate.parents or not candidate.is_file():
+        raise PermissionError(f"Access denied outside allowlisted migrations dir: {filename}")
+    return candidate.read_text(encoding="utf-8")
+
+
+@mcp.tool()
+def inspect_migration_sql(filename: str) -> str:
+    """Read an allowlisted SQL migration file for security & lock-risk review."""
+    return safe_read_migration(filename)

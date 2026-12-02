@@ -1,0 +1,41 @@
+{
+  "nodes": [
+    {
+      "id": "auth-token-service",
+      "type": "Service",
+      "team": "Identity"
+    },
+    {
+      "id": "checkout-api",
+      "type": "API",
+      "team": "Payments"
+    },
+    {
+      "id": "billing-worker",
+      "type": "Service",
+      "team": "FinOps"
+    },
+    {
+      "id": "mobile-gateway",
+      "type": "API",
+      "team": "Edge"
+    }
+  ],
+  "edges": [
+    [
+      "checkout-api",
+      "auth-token-service",
+      "CALLS"
+    ],
+    [
+      "mobile-gateway",
+      "checkout-api",
+      "CALLS"
+    ],
+    [
+      "billing-worker",
+      "checkout-api",
+      "SUBSCRIBES_TO"
+    ]
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "vendor_name": "NovaMetrics SaaS",
+  "questionnaire": "Contact: sec@novametrics.io. Data encrypted at rest using AES-256. MFA is optional for admin users. SOC2 Type II audit is planned for Q4.",
+  "required_controls": [
+    "AES-256 Encryption",
+    "Mandatory Admin MFA",
+    "Active SOC2 Type II"
+  ]
+}

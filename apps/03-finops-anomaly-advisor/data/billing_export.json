@@ -1,0 +1,28 @@
+{
+  "account": "prod-ml-platform",
+  "daily_spend_usd": [
+    410.0,
+    425.0,
+    398.0,
+    415.0,
+    1890.0
+  ],
+  "resources": [
+    {
+      "id": "gpu-node-04",
+      "sku": "p4d.24xlarge",
+      "p95_cpu": 6.2,
+      "monthly_cost": 4200.0,
+      "recommended_sku": "g5.2xlarge",
+      "new_cost": 890.0
+    },
+    {
+      "id": "db-analytics",
+      "sku": "r6i.4xlarge",
+      "p95_cpu": 12.0,
+      "monthly_cost": 1100.0,
+      "recommended_sku": "r6i.large",
+      "new_cost": 280.0
+    }
+  ]
+}
